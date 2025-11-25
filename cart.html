@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carrito</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+<header class="bg-dark text-white p-3">
+  <div class="container d-flex justify-content-between align-items-center">
+    <h1 class="h4 m-0">Streetwear • [Tu Marca]</h1>
+    <nav>
+      <a href="index.html" class="btn btn-outline-light">Volver</a>
+    </nav>
+  </div>
+</header>
+<main class="container my-4">
+  <h2>Carrito</h2>
+  <div id="cart-items"></div>
+  <div id="cart-summary"></div>
+</main>
+<script src="js/products.js"></script>
+<script src="js/cart.js"></script>
+<script>
+  function renderCartPage() {
+    const summary = cartAPI.calculateTotals();
+    const list = document.getElementById('cart-items');
+    list.innerHTML = summary.items.map(it => `
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <img src="${it.img}" width="80" alt="${it.title}">
+        <div class="flex-grow-1">
+          <strong>${it.title}</strong>
+          <div>
+            <button class="btn btn-sm btn-outline-secondary dec" data-id="${it.id}">-</button>
+            <input type="number" min="1" value="${it.qty}" class="qty-input" data-id="${it.id}" style="width:60px">
+            <button class="btn btn-sm btn-outline-secondary inc" data-id="${it.id}">+</button>
+          </div>
+        </div>
+        <div>$ ${it.lineTotal.toFixed(2)}</div>
+        <button class="btn btn-sm btn-danger remove" data-id="${it.id}">Eliminar</button>
+      </div>`).join('');
+    document.getElementById('cart-summary').innerHTML = `
+      <p>Subtotal: $${summary.subtotal}</p>
+      <p>Envío: $${summary.shipping}</p>
+      <p>Impuesto: $${summary.tax}</p>
+      <h4>Total: $${summary.total}</h4>
+      <button id="checkout-btn" class="btn btn-success">Pagar</button>
+    `;
+    document.querySelectorAll('.inc').forEach(b => b.addEventListener('click', e => {
+      const id = e.currentTarget.dataset.id;
+      const cart = cartAPI.loadCart();
+      const item = cart.find(i => i.id === id);
+      cartAPI.updateQty(id, item.qty + 1);
+      renderCartPage();
+    }));
+    document.querySelectorAll('.dec').forEach(b => b.addEventListener('click', e => {
+      const id = e.currentTarget.dataset.id;
+      const cart = cartAPI.loadCart();
+      const item = cart.find(i => i.id === id);
+      cartAPI.updateQty(id, Math.max(1, item.qty - 1));
+      renderCartPage();
+    }));
+    document.querySelectorAll('.qty-input').forEach(inp => inp.addEventListener('change', e => {
+      const id = e.currentTarget.dataset.id;
+      const v = parseInt(e.currentTarget.value) || 1;
+      cartAPI.updateQty(id, v);
+      renderCartPage();
+    }));
+    document.querySelectorAll('.remove').forEach(b => b.addEventListener('click', e => {
+      cartAPI.removeFromCart(e.currentTarget.dataset.id);
+      renderCartPage();
+    }));
+  }
+  renderCartPage();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
